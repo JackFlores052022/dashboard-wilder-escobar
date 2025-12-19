@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2563eb">
+    <title>Dashboard Campaña - Wilder Escobar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom right, #f9fafb, #e5e7eb);
+            overflow-x: hidden;
+        }
+
+        /* Mejoras para móviles */
+        @media (max-width: 768px) {
+            .mobile-scroll {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .mobile-text-sm {
+                font-size: 0.875rem;
+            }
+            
+            .mobile-padding {
+                padding: 1rem;
+            }
+
+            .grid-mobile-1 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kpi-card {
+            transition: all 0.3s ease;
+            -webkit-transform: translateZ(0);
+        }
+
+        .kpi-card:active {
+            transform: scale(0.98);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-button {
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-button:active {
+            transform: scale(0.95);
+        }
+
+        .tab-button.active {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            background-color: #eff6ff;
+        }
+
+        .progress-bar {
+            transition: width 1s ease-out;
+        }
+
+        .funnel-item {
+            transition: all 0.3s ease;
+        }
+
+        .funnel-item:active {
+            transform: scale(0.98);
+        }
+
+        /* Scroll horizontal suave para tabs */
+        .tab-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tab-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Tablas responsive */
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            min-width: 600px;
+        }
+
+        @media (max-width: 640px) {
+            table {
+                font-size: 0.75rem;
+            }
+            
+            table th,
+            table td {
+                padding: 0.5rem !important;
+            }
+        }
+
+        /* Touch feedback */
+        button:active,
+        .clickable:active {
+            opacity: 0.7;
+        }
+
+        /* Sticky headers optimizado */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Gráficos responsive */
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Principal - Optimizado para móvil -->
+    <div class="bg-white shadow-md sticky-header top-0">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-2xl shadow-lg">
+                        99
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-2xl font-bold text-gray-800">Dashboard Campaña</h1>
+                        <p class="text-xs sm:text-sm text-gray-600">Wilder Escobar - Senado</p>
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center space-x-2 bg-blue-50 px-3 sm:px-4 py-2 rounded-lg">
+                    <i class="fa-solid fa-calendar text-blue-600 text-sm"></i>
+                    <span class="text-xs sm:text-sm text-blue-700 font-semibold">Dic 2025</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner del Candidato - Responsive -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-6">
+        <div class="bg-gradient-to-r from-blue-600 to-green-500 text-white p-4 sm:p-8 rounded-xl shadow-2xl fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl sm:text-4xl font-black mb-1 sm:mb-2">WILDER ESCOBAR</h1>
+                    <p class="text-sm sm:text-2xl font-bold mb-1 sm:mb-2">SENADO - ALIANZA VERDE</p>
+                    <p class="text-xs sm:text-xl italic">"¡Mi compromiso es la gente!"</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-3xl sm:text-6xl font-black mb-1">99</div>
+                    <div class="text-xs sm:text-lg font-semibold">Lista</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación por Tabs - Scroll horizontal -->
+    <div class="bg-white shadow-sm border-b sticky top-[60px] sm:top-[92px] z-40">
+        <div class="max-w-7xl mx-auto px-2 sm:px-4">
+            <div class="tab-container flex space-x-1">
+                <button onclick="showTab('ejecutivo')" id="tab-ejecutivo" class="tab-button active px-3 sm:px-6 py-3 sm:py-4 font-semibold text-xs sm:text-sm">
+                    <i class="fa-solid fa-bullseye mr-1 sm:mr-2"></i>
+                    <span class="hidden sm:inline">Dashboard </span>Ejecutivo
+                </button>
+                <button onclick="showTab('lideres')" id="tab-lideres" class="tab-button px-3 sm:px-6 py-3 sm:py-4 font-semibold text-xs sm:text-sm text-gray-600">
+                    <i class="fa-solid fa-award mr-1 sm:mr-2"></i>
+                    <span class="hidden sm:inline">Desempeño </span>Líderes
+                </button>
+                <button onclick="showTab('regiones')" id="tab-regiones" class="tab-button px-3 sm:px-6 py-3 sm:py-4 font-semibold text-xs sm:text-sm text-gray-600">
+                    <i class="fa-solid fa-location-dot mr-1 sm:mr-2"></i>
+                    <span class="hidden sm:inline">Análisis </span>Regional
+                </button>
+                <button onclick="showTab('cumplimiento')" id="tab-cumplimiento" class="tab-button px-3 sm:px-6 py-3 sm:py-4 font-semibold text-xs sm:text-sm text-gray-600">
+                    <i class="fa-solid fa-file-lines mr-1 sm:mr-2"></i>Cumplimiento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-6">
+        
+        <!-- TAB 1: DASHBOARD EJECUTIVO -->
+        <div id="content-ejecutivo" class="tab-content">
+            <!-- KPIs Principales - Grid responsive -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-4 sm:mb-6 fade-in">
+                <!-- KPI 1: Contactados -->
+                <div class="kpi-card bg-white rounded-lg shadow-lg p-4 sm:p-6 border-l-4 border-blue-500">
+                    <div class="flex justify-between items-start mb-3 sm:mb-4">
+                        <div class="flex-1">
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Contactados</p>
+                            <h3 class="text-2xl sm:text-4xl font-bold mt-1 sm:mt-2 text-blue-500">45,678</h3>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-2">Meta: 50,000</p>
+                        </div>
+                        <div class="p-2 sm:p-3 rounded-full bg-blue-100">
+                            <i class="fa-solid fa-users text-blue-500 text-lg sm:text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="progress-bar bg-blue-500 h-2 rounded-full" style="width: 91.4%"></div>
+                    </div>
+                    <div class="flex items-center mt-2 text-xs">
+                        <i class="fa-solid fa-arrow-trend-up text-green-500 mr-1"></i>
+                        <span class="text-green-600 font-semibold">91.4%</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Decididos -->
+                <div class="kpi-card bg-white rounded-lg shadow-lg p-4 sm:p-6 border-l-4 border-green-500">
+                    <div class="flex justify-between items-start mb-3 sm:mb-4">
+                        <div class="flex-1">
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Decididos</p>
+                            <h3 class="text-2xl sm:text-4xl font-bold mt-1 sm:mt-2 text-green-500">12,450</h3>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-2">Meta: 15,000</p>
+                        </div>
+                        <div class="p-2 sm:p-3 rounded-full bg-green-100">
+                            <i class="fa-solid fa-circle-check text-green-500 text-lg sm:text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="progress-bar bg-green-500 h-2 rounded-full" style="width: 83%"></div>
+                    </div>
+                    <div class="flex items-center mt-2 text-xs">
+                        <i class="fa-solid fa-arrow-trend-down text-red-500 mr-1"></i>
+                        <span class="text-red-600 font-semibold">83.0%</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Llamadas -->
+                <div class="kpi-card bg-white rounded-lg shadow-lg p-4 sm:p-6 border-l-4 border-purple-500">
+                    <div class="flex justify-between items-start mb-3 sm:mb-4">
+                        <div class="flex-1">
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Llamadas</p>
+                            <h3 class="text-2xl sm:text-4xl font-bold mt-1 sm:mt-2 text-purple-500">89,234</h3>
+                            <p class="text-xs text-gray-500 mt-1">Total acumulado</p>
+                        </div>
+                        <div class="p-2 sm:p-3 rounded-full bg-purple-100">
+                            <i class="fa-solid fa-phone text-purple-500 text-lg sm:text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 4: SMS -->
+                <div class="kpi-card bg-white rounded-lg shadow-lg p-4 sm:p-6 border-l-4 border-orange-500">
+                    <div class="flex justify-between items-start mb-3 sm:mb-4">
+                        <div class="flex-1">
+                            <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">SMS</p>
+                            <h3 class="text-2xl sm:text-4xl font-bold mt-1 sm:mt-2 text-orange-500">156,789</h3>
+                            <p class="text-xs text-gray-500 mt-1">Mensajes enviados</p>
+                        </div>
+                        <div class="p-2 sm:p-3 rounded-full bg-orange-100">
+                            <i class="fa-solid fa-message text-orange-500 text-lg sm:text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Logros Legislativos - Responsive -->
+            <div class="bg-gradient-to-br from-green-50 to-blue-50 p-4 sm:p-6 rounded-xl shadow-lg border-2 border-green-200 mb-4 sm:mb-6 fade-in">
+                <h3 class="text-lg sm:text-2xl font-bold mb-3 sm:mb-6 flex items-center text-green-800">
+                    <i class="fa-solid fa-award mr-2 sm:mr-3 text-xl sm:text-3xl"></i>
+                    <span class="text-sm sm:text-2xl">Resultados - Gestión Legislativa</span>
+                </h3>
+                <div class="grid grid-cols-3 gap-2 sm:gap-6 mb-4 sm:mb-6">
+                    <!-- Proyectos -->
+                    <div class="bg-white p-3 sm:p-6 rounded-lg shadow-md text-center border-2 border-blue-400">
+                        <div class="text-3xl sm:text-6xl font-black mb-1 sm:mb-2 text-blue-500">97</div>
+                        <div class="text-xs sm:text-base font-bold text-gray-700 mb-1">Proyectos</div>
+                        <div class="text-xs sm:text-sm text-gray-500 hidden sm:block">(Autorías)</div>
+                    </div>
+                    <!-- Leyes -->
+                    <div class="bg-white p-3 sm:p-6 rounded-lg shadow-md text-center border-2 border-green-400">
+                        <div class="text-3xl sm:text-6xl font-black mb-1 sm:mb-2 text-green-500">17</div>
+                        <div class="text-xs sm:text-base font-bold text-gray-700 mb-1">Leyes</div>
+                        <div class="text-xs sm:text-sm text-gray-500 hidden sm:block">Aprobadas</div>
+                    </div>
+                    <!-- En Trámite -->
+                    <div class="bg-white p-3 sm:p-6 rounded-lg shadow-md text-center border-2 border-orange-400">
+                        <div class="text-3xl sm:text-6xl font-black mb-1 sm:mb-2 text-orange-500">19</div>
+                        <div class="text-xs sm:text-base font-bold text-gray-700 mb-1">Trámite</div>
+                        <div class="text-xs sm:text-sm text-gray-500 hidden sm:block">En proceso</div>
+                    </div>
+                </div>
+                <div class="bg-white p-3 sm:p-4 rounded-lg shadow">
+                    <h4 class="font-bold text-xs sm:text-sm mb-2 sm:mb-3 text-gray-700 flex items-center">
+                        <i class="fa-solid fa-star text-yellow-500 mr-2"></i>
+                        Leyes Destacadas:
+                    </h4>
+                    <ul class="text-xs sm:text-sm space-y-1 sm:space-y-2">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mr-2 mt-0.5 sm:mt-1 flex-shrink-0"></i>
+                            <span class="text-gray-600"><strong>Ley del primer y último empleo</strong>, Artículo 43</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-circle-check text-green-500 mr-2 mt-0.5 sm:mt-1 flex-shrink-0"></i>
+                            <span class="text-gray-600"><strong>Fondo Nacional Discapacidad</strong>, Ley 2456</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Gráficos - Stack en móvil -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+                <!-- Gráfico Semanal -->
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg fade-in">
+                    <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4 text-gray-800">Evolución Semanal</h3>
+                    <div style="position: relative; height: 250px;">
+                        <canvas id="chartSemanal"></canvas>
+                    </div>
+                </div>
+
+                <!-- Funnel -->
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg fade-in">
+                    <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-6 flex items-center text-gray-800">
+                        <i class="fa-solid fa-bullseye mr-2"></i>
+                        Funnel de Voto
+                    </h3>
+                    <div class="space-y-3 sm:space-y-4">
+                        <div class="funnel-item">
+                            <div class="flex justify-between mb-1 sm:mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Base Electoral</span>
+                                <span class="text-xs sm:text-sm text-gray-600">150K</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-lg h-10 sm:h-12 overflow-hidden">
+                                <div class="bg-gray-400 h-full flex items-center justify-center text-white font-bold text-xs sm:text-sm" style="width: 100%">150,000</div>
+                            </div>
+                        </div>
+                        <div class="funnel-item">
+                            <div class="flex justify-between mb-1 sm:mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Contactado</span>
+                                <span class="text-xs sm:text-sm text-gray-600">45.7K (30.5%)</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-lg h-10 sm:h-12 overflow-hidden">
+                                <div class="bg-orange-500 h-full flex items-center justify-center text-white font-bold text-xs sm:text-sm" style="width: 30.5%">45,678</div>
+                            </div>
+                        </div>
+                        <div class="funnel-item">
+                            <div class="flex justify-between mb-1 sm:mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Interesado</span>
+                                <span class="text-xs sm:text-sm text-gray-600">18.9K (12.6%)</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-lg h-10 sm:h-12 overflow-hidden">
+                                <div class="bg-blue-500 h-full flex items-center justify-center text-white font-bold text-xs sm:text-sm" style="width: 12.6%">18,900</div>
+                            </div>
+                        </div>
+                        <div class="funnel-item">
+                            <div class="flex justify-between mb-1 sm:mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Decidido</span>
+                                <span class="text-xs sm:text-sm text-gray-600">12.5K (8.3%)</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-lg h-10 sm:h-12 overflow-hidden">
+                                <div class="bg-green-500 h-full flex items-center justify-center text-white font-bold text-xs sm:text-sm" style="width: 8.3%">12,450</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico Regional -->
+            <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg fade-in">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4 flex items-center text-gray-800">
+                    <i class="fa-solid fa-location-dot mr-2"></i>
+                    Desempeño Regional
+                </h3>
+                <div style="position: relative; height: 250px;">
+                    <canvas id="chartRegiones"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: LÍDERES - Responsive -->
+        <div id="content-lideres" class="tab-content hidden">
+            <h2 class="text-xl sm:text-3xl font-bold mb-4 sm:mb-6">Desempeño por Líder</h2>
+            
+            <!-- Top 10 -->
+            <div class="bg-white p-3 sm:p-6 rounded-lg shadow-lg mb-4 sm:mb-6">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4 flex items-center text-green-600">
+                    <i class="fa-solid fa-award mr-2"></i>
+                    Top 10 Mejores
+                </h3>
+                <div class="table-wrapper">
+                    <table class="w-full text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-green-50">
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">#</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">Líder</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Contact.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Decid.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Conv%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableTopLideres"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bottom 10 -->
+            <div class="bg-white p-3 sm:p-6 rounded-lg shadow-lg">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4 flex items-center text-red-600">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                    Requieren Apoyo
+                </h3>
+                <div class="table-wrapper">
+                    <table class="w-full text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-red-50">
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">#</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">Líder</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Contact.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Decid.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Conv%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBottomLideres"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: REGIONES - Responsive -->
+        <div id="content-regiones" class="tab-content hidden">
+            <h2 class="text-xl sm:text-3xl font-bold mb-4 sm:mb-6">Análisis Regional</h2>
+            
+            <div class="bg-white p-3 sm:p-6 rounded-lg shadow-lg">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4">Ranking Regiones</h3>
+                <div class="table-wrapper">
+                    <table class="w-full text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-blue-50">
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">#</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold">Región</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Contact.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">Decid.</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-right font-semibold">%</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-center font-semibold">Est.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableRegiones"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CUMPLIMIENTO - Responsive -->
+        <div id="content-cumplimiento" class="tab-content hidden">
+            <h2 class="text-xl sm:text-3xl font-bold mb-4 sm:mb-6">Cumplimiento Semanal</h2>
+            
+            <!-- Tarjetas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-4 sm:mb-6">
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg border-l-4 border-yellow-500">
+                    <h3 class="font-bold text-sm sm:text-lg mb-3 sm:mb-4">Contacto Inicial</h3>
+                    <div class="space-y-2 sm:space-y-3">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Planificado:</span>
+                            <span class="font-bold">10,000</span>
+                        </div>
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Real:</span>
+                            <span class="font-bold text-blue-600">9,278</span>
+                        </div>
+                        <div class="pt-2 sm:pt-3 border-t">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Cumplimiento:</span>
+                                <span class="text-base sm:text-lg font-bold text-yellow-600">92.8%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                                <div class="bg-yellow-500 h-full rounded-full" style="width: 92.8%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg border-l-4 border-red-500">
+                    <h3 class="font-bold text-sm sm:text-lg mb-3 sm:mb-4">Seguimiento</h3>
+                    <div class="space-y-2 sm:space-y-3">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Planificado:</span>
+                            <span class="font-bold">7,500</span>
+                        </div>
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Real:</span>
+                            <span class="font-bold text-blue-600">6,543</span>
+                        </div>
+                        <div class="pt-2 sm:pt-3 border-t">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Cumplimiento:</span>
+                                <span class="text-base sm:text-lg font-bold text-red-600">87.2%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                                <div class="bg-red-500 h-full rounded-full" style="width: 87.2%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg border-l-4 border-green-500">
+                    <h3 class="font-bold text-sm sm:text-lg mb-3 sm:mb-4">Conversión</h3>
+                    <div class="space-y-2 sm:space-y-3">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Planificado:</span>
+                            <span class="font-bold">3,000</span>
+                        </div>
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Real:</span>
+                            <span class="font-bold text-blue-600">2,850</span>
+                        </div>
+                        <div class="pt-2 sm:pt-3 border-t">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Cumplimiento:</span>
+                                <span class="text-base sm:text-lg font-bold text-green-600">95.0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                                <div class="bg-green-500 h-full rounded-full" style="width: 95%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg border-l-4 border-yellow-500">
+                    <h3 class="font-bold text-sm sm:text-lg mb-3 sm:mb-4">Consolidación</h3>
+                    <div class="space-y-2 sm:space-y-3">
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Planificado:</span>
+                            <span class="font-bold">2,000</span>
+                        </div>
+                        <div class="flex justify-between text-xs sm:text-sm">
+                            <span class="text-gray-600">Real:</span>
+                            <span class="font-bold text-blue-600">1,678</span>
+                        </div>
+                        <div class="pt-2 sm:pt-3 border-t">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs sm:text-sm font-semibold">Cumplimiento:</span>
+                                <span class="text-base sm:text-lg font-bold text-yellow-600">83.9%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 sm:h-3">
+                                <div class="bg-yellow-500 h-full rounded-full" style="width: 83.9%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico -->
+            <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg mb-4 sm:mb-6">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4">Planificado vs Real</h3>
+                <div style="position: relative; height: 250px;">
+                    <canvas id="chartCumplimiento"></canvas>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg">
+                <h3 class="text-base sm:text-xl font-bold mb-3 sm:mb-4 flex items-center text-red-600">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                    Alertas
+                </h3>
+                <div class="space-y-2 sm:space-y-3">
+                    <div class="p-3 sm:p-4 rounded-lg border-l-4 bg-red-50 border-red-500">
+                        <h4 class="font-bold text-xs sm:text-sm mb-1">Seguimiento - 87.2%</h4>
+                        <p class="text-xs text-gray-700">Brecha: -957 unidades</p>
+                        <p class="text-xs text-gray-600 mt-1"><strong>Acción:</strong> Reforzar equipo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer - Responsive -->
+    <div class="bg-gray-800 text-white mt-8 sm:mt-12 py-6 sm:py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm sm:text-base font-semibold mb-1 sm:mb-2">Dashboard desarrollado por Jack Flores</p>
+            <p class="text-xs sm:text-sm text-gray-400 mb-1">Especialistas en Power BI & Analytics para Campañas Políticas</p>
+            <p class="text-xs text-gray-500">Contacto: jack.06ariel@gmail.com | +51 963 833 806</p>
+        </div>
+    </div>
+
+    <script>
+        // Datos
+        const topLideres = [
+            { nombre: 'María González', contactados: 1234, decididos: 456, conversion: 37.0 },
+            { nombre: 'Carlos Ramírez', contactados: 1189, decididos: 428, conversion: 36.0 },
+            { nombre: 'Ana Martínez', contactados: 1156, decididos: 401, conversion: 34.7 },
+            { nombre: 'Luis Hernández', contactados: 1098, decididos: 378, conversion: 34.4 },
+            { nombre: 'Patricia López', contactados: 1067, decididos: 365, conversion: 34.2 },
+            { nombre: 'Jorge Pérez', contactados: 1045, decididos: 352, conversion: 33.7 },
+            { nombre: 'Diana Torres', contactados: 1023, decididos: 339, conversion: 33.1 },
+            { nombre: 'Roberto Silva', contactados: 998, decididos: 325, conversion: 32.6 },
+            { nombre: 'Carmen Ruiz', contactados: 967, decididos: 310, conversion: 32.1 },
+            { nombre: 'Miguel Ángel Díaz', contactados: 945, decididos: 298, conversion: 31.5 }
+        ];
+
+        const bottomLideres = [
+            { nombre: 'Pedro Castillo', contactados: 234, decididos: 45, conversion: 19.2 },
+            { nombre: 'Sofía Morales', contactados: 256, decididos: 51, conversion: 19.9 },
+            { nombre: 'Andrés Vargas', contactados: 267, decididos: 55, conversion: 20.6 },
+            { nombre: 'Lucía Fernández', contactados: 289, decididos: 61, conversion: 21.1 },
+            { nombre: 'Ricardo Molina', contactados: 301, decididos: 65, conversion: 21.6 },
+            { nombre: 'Isabel Castro', contactados: 318, decididos: 71, conversion: 22.3 },
+            { nombre: 'Fernando Rojas', contactados: 334, decididos: 76, conversion: 22.8 },
+            { nombre: 'Gabriela Mendoza', contactados: 356, decididos: 83, conversion: 23.3 },
+            { nombre: 'Héctor Guzmán', contactados: 378, decididos: 90, conversion: 23.8 },
+            { nombre: 'Valentina Ortiz', contactados: 398, decididos: 96, conversion: 24.1 }
+        ];
+
+        const datosRegiones = [
+            { region: 'Bogotá D.C.', contactados: 12456, decididos: 3567, conversion: 28.6, cumplimiento: 95 },
+            { region: 'Antioquia', contactados: 8934, decididos: 2456, conversion: 27.5, cumplimiento: 89 },
+            { region: 'Valle', contactados: 7823, decididos: 2134, conversion: 27.3, cumplimiento: 87 },
+            { region: 'Atlántico', contactados: 5678, decididos: 1567, conversion: 27.6, cumplimiento: 82 },
+            { region: 'Santander', contactados: 4567, decididos: 1234, conversion: 27.0, cumplimiento: 78 },
+            { region: 'Bolívar', contactados: 2345, decididos: 645, conversion: 27.5, cumplimiento: 73 }
+        ];
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function fillTables() {
+            document.getElementById('tableTopLideres').innerHTML = topLideres.map((l, i) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3">
+                        <span class="inline-flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-green-100 text-green-600 font-bold text-xs">
+                            ${i + 1}
+                        </span>
+                    </td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-medium">${l.nombre}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">${l.contactados.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right font-bold text-green-600">${l.decididos.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">
+                        <span class="px-1 sm:px-2 py-0.5 sm:py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                            ${l.conversion.toFixed(1)}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('tableBottomLideres').innerHTML = bottomLideres.map((l, i) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3">
+                        <span class="inline-flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-red-100 text-red-600 font-bold text-xs">
+                            ${i + 1}
+                        </span>
+                    </td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-medium">${l.nombre}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">${l.contactados.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right font-bold text-red-600">${l.decididos.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">
+                        <span class="px-1 sm:px-2 py-0.5 sm:py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">
+                            ${l.conversion.toFixed(1)}%
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('tableRegiones').innerHTML = datosRegiones.map((r, i) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold">${i + 1}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-medium">${r.region}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">${r.contactados.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right font-bold text-green-600">${r.decididos.toLocaleString()}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-right">${r.cumplimiento}%</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-center">
+                        ${r.cumplimiento >= 90 ? '<i class="fa-solid fa-circle-check text-green-500"></i>' :
+                          r.cumplimiento >= 75 ? '<i class="fa-solid fa-triangle-exclamation text-yellow-500"></i>' :
+                          '<i class="fa-solid fa-triangle-exclamation text-red-500"></i>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function createCharts() {
+            Chart.defaults.font.size = window.innerWidth < 640 ? 10 : 12;
+
+            new Chart(document.getElementById('chartSemanal'), {
+                type: 'line',
+                data: {
+                    labels: ['S1', 'S2', 'S3', 'S4', 'S5'],
+                    datasets: [{
+                        label: 'Objetivo',
+                        data: [10000, 10000, 10000, 10000, 10000],
+                        borderColor: '#95a5a6',
+                        backgroundColor: 'rgba(149, 165, 166, 0.1)',
+                        fill: true
+                    }, {
+                        label: 'Contactados',
+                        data: [8500, 9200, 8900, 9800, 9278],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            new Chart(document.getElementById('chartRegiones'), {
+                type: 'bar',
+                data: {
+                    labels: datosRegiones.map(r => r.region),
+                    datasets: [{
+                        label: 'Contactados',
+                        data: datosRegiones.map(r => r.contactados),
+                        backgroundColor: '#3498db'
+                    }, {
+                        label: 'Decididos',
+                        data: datosRegiones.map(r => r.decididos),
+                        backgroundColor: '#2ecc71'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            new Chart(document.getElementById('chartCumplimiento'), {
+                type: 'bar',
+                data: {
+                    labels: ['Contacto', 'Seguim.', 'Convers.', 'Consolid.'],
+                    datasets: [{
+                        label: 'Plan',
+                        data: [10000, 7500, 3000, 2000],
+                        backgroundColor: '#95a5a6'
+                    }, {
+                        label: 'Real',
+                        data: [9278, 6543, 2850, 1678],
+                        backgroundColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        window.addEventListener('load', function() {
+            fillTables();
+            createCharts();
+        });
+    </script>
+</body>
+</html>
